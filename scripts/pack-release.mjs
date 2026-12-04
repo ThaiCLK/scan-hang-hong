@@ -28,9 +28,19 @@ function ask(rl, question) {
   return new Promise((resolve) => rl.question(question, (ans) => resolve(ans.trim())));
 }
 
-function bumpPatch(version) {
-  const parts = String(version || '1.0.0').split('.').map((n) => parseInt(n, 10) || 0);
+function normalizeSemver(input) {
+  const cleaned = String(input || '')
+    .trim()
+    .replace(/^v/i, '');
+  if (!/^\d+(\.\d+){0,2}$/.test(cleaned)) return null;
+  const parts = cleaned.split('.').map((n) => parseInt(n, 10));
   while (parts.length < 3) parts.push(0);
+  return parts.join('.');
+}
+
+function bumpPatch(version) {
+  const normalized = normalizeSemver(version) || '1.0.0';
+  const parts = normalized.split('.').map((n) => parseInt(n, 10) || 0);
   parts[2] += 1;
   return parts.join('.');
 }
@@ -199,14 +209,21 @@ async function main() {
     }
     console.log('');
 
-    if (!nextVersion) {
-      const suggested = bumpPatch(pkg.version);
+    while (!nextVersion) {
+      const currentClean = normalizeSemver(pkg.version) || '1.0.0';
+      const suggested = bumpPatch(currentClean);
       const ansVer = await ask(
         rl,
-        `Nhap so phien ban (Enter de giu ${pkg.version}, hoac nhap ${suggested} de ra ban cap nhat): `
+        `Nhap so phien ban (Enter de giu ${currentClean}, hoac nhap ${suggested} / 1.2): `
       );
-      nextVersion = ansVer || pkg.version;
+      const parsed = normalizeSemver(ansVer || currentClean);
+      if (!parsed) {
+        console.log('Phien ban khong hop le! Vui long nhap dang so nhu 1.1 hoac 1.1.0.\n');
+        continue;
+      }
+      nextVersion = parsed;
     }
+    nextVersion = normalizeSemver(nextVersion) || '1.0.0';
 
     while (!password) {
       const p1 = await ask(rl, 'Nhap MAT KHAU RIENG de ma hoa API cho cac may khac: ');
