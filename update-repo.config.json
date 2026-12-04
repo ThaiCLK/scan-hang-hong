@@ -1,0 +1,8 @@
+{
+  "_huong_dan": [
+    "Đã gắn sẵn repository GitHub tự động cập nhật cho tất cả các máy khác.",
+    "Mỗi khi anh sửa app ở máy này, chỉ cần nhấp đúp Dong-Goi-App.bat -> tăng số phiên bản (VD: 1.0.1) -> nhập mật khẩu -> bấm Enter xác nhận đăng lên GitHub Releases. Tất cả máy khác sẽ tự hiện nút Cập nhật phần mềm!"
+  ],
+  "github_owner": "ThaiCLK",
+  "github_repo": "scan-hang-hong"
+}
